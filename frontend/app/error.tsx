@@ -3,7 +3,7 @@
 import { useEffect } from 'react';
 import Link from 'next/link';
 import { Home, RefreshCw, TriangleAlert } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/components/ui';
 
 // Catches unexpected errors in any page below the root layout, so the navbar and footer stay usable.
 export default function Error({ error, retry }: { error: Error & { digest?: string }; retry: () => void }) {

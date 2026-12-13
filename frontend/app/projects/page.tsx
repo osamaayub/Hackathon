@@ -3,14 +3,12 @@
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { ExternalLink, RefreshCw, Rocket, Search } from 'lucide-react';
-import { useAuth } from '@/lib/auth-context';
+import { useAuth } from '@/lib/auth';
 import { formatDate } from '@/lib/hackathon';
-import { useProjects } from '@/lib/use-community-data';
-import { AuthGate } from '@/components/AuthGate';
-import { PageHero } from '@/components/PageHero';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Skeleton } from '@/components/ui/skeleton';
+import { useProjects } from '@/lib/hooks';
+import { AuthGate } from '@/components/auth';
+import { PageHero } from '@/components/layout';
+import { Button, Input, Skeleton } from '@/components/ui';
 
 const accents = [
   'from-indigo-500 to-violet-600',

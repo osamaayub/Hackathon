@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { Clock, LifeBuoy, Mail, Megaphone } from 'lucide-react';
-import { PageHero } from '@/components/PageHero';
-import { ContactForm } from '@/components/ContactForm';
+import { PageHero } from '@/components/layout';
+import { ContactForm } from '@/components/contact';
 
 export const metadata: Metadata = {
   title: 'Contact',

@@ -1,16 +1,21 @@
 import type { Metadata, Viewport } from "next";
 import { preconnect } from "react-dom";
-import { Inter, Geist_Mono } from "next/font/google";
+import { Inter, Geist_Mono, Space_Grotesk } from "next/font/google";
 import "./globals.css";
-import { AuthProvider } from "@/lib/auth-context";
-import { NavBar } from "@/components/NavBar";
-import { Footer } from "@/components/Footer";
-import { Toaster } from "@/components/ui/sonner";
-import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
+import { AuthProvider } from "@/lib/auth";
+import { NavBar, Footer } from "@/components/layout";
+import { Toaster } from "@/components/ui";
+import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/config";
 
 const geistSans = Inter({
   variable: "--font-sans",
   subsets: ["latin"],
+});
+
+const display = Space_Grotesk({
+  variable: "--font-display",
+  subsets: ["latin"],
+  weight: ["500", "600", "700"],
 });
 
 const geistMono = Geist_Mono({
@@ -39,8 +44,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#fafafb" },
-    { media: "(prefers-color-scheme: dark)", color: "#0e0b1f" },
+    { media: "(prefers-color-scheme: light)", color: "#0b0b0c" },
+    { media: "(prefers-color-scheme: dark)", color: "#0b0b0c" },
   ],
 };
 
@@ -63,16 +68,16 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en"
       data-scroll-behavior="smooth"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`dark ${geistSans.variable} ${display.variable} ${geistMono.variable} h-full antialiased`}
       suppressHydrationWarning
     >
       <body className="min-h-full flex flex-col bg-background text-foreground">
         <script
           // Runs before paint to avoid a flash: shadcn's theme is class-based
-          // (`.dark` on <html>), the site is light by default;
-          // the navbar toggle stores an explicit 'dark' choice in localStorage.
+          // (`.dark` on <html>), the site is dark by default;
+          // the navbar toggle stores an explicit 'light' choice in localStorage.
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var t=localStorage.getItem('theme');if(t==='dark'){document.documentElement.classList.add('dark')}}catch(e){}})();`,
+            __html: `(function(){try{var t=localStorage.getItem('theme');if(t==='light'){document.documentElement.classList.remove('dark')}}catch(e){}})();`,
           }}
         />
         <script

@@ -28,19 +28,23 @@ import {
   Users,
   type LucideIcon,
 } from 'lucide-react';
-import { api } from '@/lib/api';
-import type { User } from '@/lib/types';
-import { useAuth } from '@/lib/auth-context';
+import { api, type User } from '@/lib/api';
+import { useAuth } from '@/lib/auth';
 import { dateRange, formatDate, phaseOf, type Phase } from '@/lib/hackathon';
-import { emptyStats, statsOf, useProfileActivity, type HackathonEntry } from '@/lib/use-profile-activity';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
-import { Avatar, AvatarFallback } from '@/components/ui/avatar';
-import { Skeleton } from '@/components/ui/skeleton';
+import { emptyStats, statsOf, useProfileActivity, type HackathonEntry } from '@/lib/hooks';
 import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+  Input,
+  Label,
+  Button,
+  Badge,
+  Avatar,
+  AvatarFallback,
+  Skeleton,
   Dialog,
   DialogContent,
   DialogDescription,
@@ -48,7 +52,7 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from '@/components/ui/dialog';
+} from '@/components/ui';
 
 function initials(name: string | null, email: string) {
   const source = name?.trim() || email;

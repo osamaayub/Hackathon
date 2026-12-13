@@ -4,11 +4,8 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { toast } from 'sonner';
 import { CheckCircle2, Loader2, Send } from 'lucide-react';
 import { api } from '@/lib/api';
-import { useAuth } from '@/lib/auth-context';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
+import { useAuth } from '@/lib/auth';
+import { Button, Input, Label, Textarea } from '@/components/ui';
 
 const topics = [
   { value: 'general', label: 'General question' },

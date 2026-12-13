@@ -1,4 +1,4 @@
-import { HeroSkeleton, SectionSkeleton } from '@/components/PageSkeleton';
+import { HeroSkeleton, SectionSkeleton } from '@/components/layout';
 
 export default function Loading() {
   return (

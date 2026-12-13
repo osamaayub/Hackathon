@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { Timer } from 'lucide-react';
-import { Card, CardContent } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui';
 
 function timeLeft(target: Date) {
   const diff = target.getTime() - Date.now();

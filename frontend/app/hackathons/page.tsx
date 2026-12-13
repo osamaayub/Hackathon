@@ -2,16 +2,13 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { RefreshCw, Search } from 'lucide-react';
-import { api } from '@/lib/api';
+import { api, type Hackathon } from '@/lib/api';
 import { phaseOf, type Phase } from '@/lib/hackathon';
-import type { Hackathon } from '@/lib/types';
-import { useAuth } from '@/lib/auth-context';
-import { AuthGate } from '@/components/AuthGate';
-import { HackathonCard } from '@/components/HackathonCard';
-import { PageHero } from '@/components/PageHero';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Skeleton } from '@/components/ui/skeleton';
+import { useAuth } from '@/lib/auth';
+import { AuthGate } from '@/components/auth';
+import { HackathonCard } from '@/components/hackathon';
+import { PageHero } from '@/components/layout';
+import { Button, Input, Skeleton } from '@/components/ui';
 
 type Filter = 'All' | Phase;
 type Sort = 'soonest' | 'newest' | 'teams';
@@ -70,7 +67,7 @@ function Listing() {
   }, [hackathons, filter, sort, query]);
 
   return (
-    <section className="mx-auto max-w-6xl px-6 py-14">
+    <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div role="tablist" aria-label="Filter by status" className="flex flex-wrap gap-2">
           {filters.map((f) => (
@@ -84,7 +81,7 @@ function Listing() {
               }`}
             >
               {f.label}
-              <span className={`rounded-full px-1.5 text-xs tabular-nums ${filter === f.value ? 'bg-white/20' : 'bg-muted'}`}>{counts[f.value]}</span>
+              <span className={`rounded-full px-1.5 text-xs tabular-nums ${filter === f.value ? 'bg-black/15' : 'bg-muted'}`}>{counts[f.value]}</span>
             </button>
           ))}
         </div>

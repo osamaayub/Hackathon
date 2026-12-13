@@ -2,15 +2,21 @@
 
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import { toast } from 'sonner';
-import { CheckCircle2, Clock, ExternalLink, Link2, Loader2, Lock, Pencil, RefreshCw, Rocket, Send } from 'lucide-react';
-import { api } from '@/lib/api';
+import {
+  CheckCircle2,
+  Clock,
+  ExternalLink,
+  Link2,
+  Loader2,
+  Lock,
+  Pencil,
+  RefreshCw,
+  Rocket,
+  Send,
+} from 'lucide-react';
+import { api, type TeamSubmission } from '@/lib/api';
 import { formatDate } from '@/lib/hackathon';
-import type { TeamSubmission } from '@/lib/types';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
-import { Skeleton } from '@/components/ui/skeleton';
+import { Button, Input, Label, Textarea, Skeleton } from '@/components/ui';
 
 const MAX_DESCRIPTION = 500;
 

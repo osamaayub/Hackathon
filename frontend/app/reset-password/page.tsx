@@ -6,10 +6,8 @@ import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import { Loader2, TriangleAlert } from 'lucide-react';
 import { api } from '@/lib/api';
-import { Button } from '@/components/ui/button';
-import { Label } from '@/components/ui/label';
-import { AuthShell } from '@/components/AuthShell';
-import { PasswordInput } from '@/components/PasswordInput';
+import { Button, Label } from '@/components/ui';
+import { AuthShell, PasswordInput } from '@/components/auth';
 
 export default function ResetPasswordPage() {
   const router = useRouter();

@@ -6,21 +6,11 @@ export const contentType = 'image/png';
 export default function AppleIcon() {
   return new ImageResponse(
     (
-      <div
-        style={{
-          width: '100%',
-          height: '100%',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          background: 'linear-gradient(135deg, #6366f1, #8b5cf6 55%, #06b6d4)',
-        }}
-      >
-        <div style={{ display: 'flex', position: 'relative', width: 100, height: 100 }}>
-          <div style={{ position: 'absolute', left: 0, top: 0, width: 30, height: 100, borderRadius: 15, background: '#fff' }} />
-          <div style={{ position: 'absolute', right: 0, top: 0, width: 30, height: 100, borderRadius: 15, background: '#fff' }} />
-          <div style={{ position: 'absolute', left: 20, top: 36, width: 60, height: 30, borderRadius: 15, background: '#fff' }} />
-        </div>
+      <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#c6f432' }}>
+        <svg width="120" height="120" viewBox="0 0 64 64">
+          <path d="M17 20 L31 32 L17 44" fill="none" stroke="#0b0b0c" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" />
+          <rect x="34" y="40" width="15" height="7" rx="3.5" fill="#0b0b0c" />
+        </svg>
       </div>
     ),
     size,

@@ -3,20 +3,22 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { toast } from 'sonner';
 import { CalendarClock, Loader2, Plus, Trash2 } from 'lucide-react';
-import { api } from '@/lib/api';
-import type { ScheduleItem } from '@/lib/types';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+import { api, type ScheduleItem } from '@/lib/api';
 import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  Button,
+  Input,
+  Label,
   Dialog,
   DialogContent,
   DialogFooter,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from '@/components/ui/dialog';
+} from '@/components/ui';
 
 function formatTime(iso: string) {
   return new Intl.DateTimeFormat('en-US', {

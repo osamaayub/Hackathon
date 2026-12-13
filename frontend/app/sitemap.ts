@@ -1,5 +1,5 @@
 import type { MetadataRoute } from 'next';
-import { SITE_URL } from '@/lib/site';
+import { SITE_URL } from '@/lib/config';
 
 // Events, projects and the leaderboard need a signed-in session, so only the public pages are listed.
 export default function sitemap(): MetadataRoute.Sitemap {

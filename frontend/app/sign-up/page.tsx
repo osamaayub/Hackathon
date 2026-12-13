@@ -5,12 +5,9 @@ import { toast } from 'sonner';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Loader2 } from 'lucide-react';
-import { useAuth } from '@/lib/auth-context';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { AuthShell } from '@/components/AuthShell';
-import { PasswordInput } from '@/components/PasswordInput';
+import { useAuth } from '@/lib/auth';
+import { Button, Input, Label } from '@/components/ui';
+import { AuthShell, PasswordInput } from '@/components/auth';
 
 function strength(pw: string) {
   let score = 0;

@@ -4,12 +4,10 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Menu, X } from 'lucide-react';
-import { useAuth } from '@/lib/auth-context';
-import { Button } from '@/components/ui/button';
-import { Avatar, AvatarFallback } from '@/components/ui/avatar';
-import { Skeleton } from '@/components/ui/skeleton';
-import { Logo } from '@/components/Logo';
-import { ThemeToggle } from '@/components/ThemeToggle';
+import { useAuth } from '@/lib/auth';
+import { Button, Avatar, AvatarFallback, Skeleton } from '@/components/ui';
+import { Logo } from './Logo';
+import { ThemeToggle } from './ThemeToggle';
 
 function initials(name: string | null, email: string) {
   const source = name?.trim() || email;
@@ -45,18 +43,17 @@ export function NavBar() {
   const onProfile = pathname === '/profile';
 
   return (
-    <header className="sticky top-0 z-40 px-3 pt-3 sm:px-6">
-      <nav
-        aria-label="Main"
-        className={`mx-auto flex h-14 max-w-5xl items-center justify-between gap-3 rounded-full border bg-background/75 pr-2 pl-5 backdrop-blur-xl transition-shadow supports-backdrop-filter:bg-background/60 ${
-          scrolled ? 'shadow-lg shadow-black/10' : 'shadow-sm'
-        }`}
-      >
-        <div className="flex items-center gap-6">
+    <header
+      className={`sticky top-0 z-40 border-b transition-colors ${
+        scrolled ? 'bg-background/85 backdrop-blur-xl supports-backdrop-filter:bg-background/70' : 'border-transparent bg-background'
+      }`}
+    >
+      <nav aria-label="Main" className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
+        <div className="flex items-center gap-8">
           <Link href="/" aria-label="Hackathon home">
             <Logo />
           </Link>
-          <div className="hidden items-center gap-0.5 md:flex">
+          <div className="hidden items-center gap-1 md:flex">
             {links.map((l) => {
               const active = pathname === l.href || pathname.startsWith(`${l.href}/`);
               return (
@@ -64,8 +61,10 @@ export function NavBar() {
                   key={l.href}
                   href={l.href}
                   aria-current={active ? 'page' : undefined}
-                  className={`rounded-full px-3.5 py-1.5 text-sm font-medium transition hover:bg-muted hover:text-foreground ${
-                    active ? 'bg-muted text-foreground' : 'text-muted-foreground'
+                  className={`relative px-3 py-2 text-sm font-medium transition hover:text-foreground ${
+                    active
+                      ? 'text-foreground after:absolute after:inset-x-3 after:-bottom-[0.8125rem] after:h-0.5 after:rounded-full after:bg-primary'
+                      : 'text-muted-foreground'
                   }`}
                 >
                   {l.label}
@@ -75,21 +74,21 @@ export function NavBar() {
           </div>
         </div>
 
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-2">
           <ThemeToggle />
           {loading ? (
-            <Skeleton className="h-9 w-28 rounded-full" />
+            <Skeleton className="h-9 w-28 rounded-md" />
           ) : user ? (
             <Link
               href="/profile"
               aria-label="Open your profile"
               aria-current={onProfile ? 'page' : undefined}
-              className={`flex items-center gap-2 rounded-full border py-1 pr-3.5 pl-1 transition hover:bg-muted ${
-                onProfile ? 'border-primary/40 bg-primary/10' : 'bg-card'
+              className={`flex items-center gap-2 rounded-md border py-1 pr-3 pl-1 transition hover:bg-muted ${
+                onProfile ? 'border-primary/50 bg-primary/10' : 'bg-card'
               }`}
             >
-              <Avatar className="size-7">
-                <AvatarFallback className="bg-linear-to-br from-primary via-chart-4 to-chart-2 text-[0.6875rem] font-bold text-white">
+              <Avatar className="size-7 rounded-md after:rounded-md">
+                <AvatarFallback className="rounded-md bg-primary text-[0.6875rem] font-bold text-primary-foreground">
                   {initials(user.name, user.email)}
                 </AvatarFallback>
               </Avatar>
@@ -97,18 +96,18 @@ export function NavBar() {
             </Link>
           ) : (
             <>
-              <Button variant="ghost" size="sm" asChild className="hidden rounded-full sm:inline-flex">
+              <Button variant="ghost" size="sm" asChild className="hidden h-9 px-3 sm:inline-flex">
                 <Link href="/sign-in">Sign in</Link>
               </Button>
-              <Button size="sm" asChild className="rounded-full px-4">
-                <Link href="/sign-up">Get started</Link>
+              <Button size="sm" asChild className="h-9 px-4 font-semibold">
+                <Link href="/sign-up">Join for free</Link>
               </Button>
             </>
           )}
           <Button
             variant="ghost"
             size="icon"
-            className="rounded-full md:hidden"
+            className="md:hidden"
             aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
             aria-expanded={mobileOpen}
             onClick={() => setMobileOpen((v) => !v)}
@@ -119,18 +118,18 @@ export function NavBar() {
       </nav>
 
       {mobileOpen && (
-        <div className="mx-auto mt-2 max-w-5xl rounded-2xl border bg-background/95 p-2 shadow-lg backdrop-blur-xl md:hidden">
+        <div className="border-t bg-background px-4 py-2 md:hidden">
           {links.map((l) => (
-            <Link key={l.href} href={l.href} onClick={() => setMobileOpen(false)} className="block rounded-xl px-4 py-3 text-sm font-medium hover:bg-muted">
+            <Link key={l.href} href={l.href} onClick={() => setMobileOpen(false)} className="block border-b px-2 py-3.5 text-base font-medium last:border-0">
               {l.label}
             </Link>
           ))}
           {user ? (
-            <Link href="/profile" onClick={() => setMobileOpen(false)} className="block rounded-xl px-4 py-3 text-sm font-medium hover:bg-muted">
+            <Link href="/profile" onClick={() => setMobileOpen(false)} className="block px-2 py-3.5 text-base font-medium">
               Profile
             </Link>
           ) : (
-            <Link href="/sign-in" onClick={() => setMobileOpen(false)} className="block rounded-xl px-4 py-3 text-sm font-medium hover:bg-muted">
+            <Link href="/sign-in" onClick={() => setMobileOpen(false)} className="block px-2 py-3.5 text-base font-medium">
               Sign in
             </Link>
           )}

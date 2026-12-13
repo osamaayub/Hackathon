@@ -3,34 +3,19 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { toast } from 'sonner';
 import { Calendar, Crown, Loader2, LogOut, MapPin, Plus, UserPlus, Users } from 'lucide-react';
-import { useAuth } from '@/lib/auth-context';
-import { api } from '@/lib/api';
-import type { HackathonDetail } from '@/lib/types';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
-import { Separator } from '@/components/ui/separator';
-import { Avatar, AvatarFallback } from '@/components/ui/avatar';
-import { Countdown } from '@/components/Countdown';
-import dynamic from 'next/dynamic';
-import { SectionSkeleton } from '@/components/PageSkeleton';
-
-// Below the fold sections load as separate chunks and stream in behind skeletons,
-// which keeps the first paint of the hackathon page small and fast.
-const ScheduleSection = dynamic(() => import('@/components/ScheduleSection').then((m) => m.ScheduleSection), {
-  loading: () => <SectionSkeleton rows={3} />,
-});
-const TaskChecklist = dynamic(() => import('@/components/TaskChecklist').then((m) => m.TaskChecklist), {
-  loading: () => <SectionSkeleton rows={3} />,
-});
-const SubmissionsSection = dynamic(() => import('@/components/SubmissionsSection').then((m) => m.SubmissionsSection), {
-  loading: () => <SectionSkeleton rows={2} />,
-});
-import { Skeleton } from '@/components/ui/skeleton';
+import { useAuth } from '@/lib/auth';
+import { api, type HackathonDetail } from '@/lib/api';
 import {
+  Button,
+  Badge,
+  Card,
+  CardContent,
+  Input,
+  Label,
+  Textarea,
+  Avatar,
+  AvatarFallback,
+  Skeleton,
   Dialog,
   DialogContent,
   DialogDescription,
@@ -38,7 +23,22 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from '@/components/ui/dialog';
+} from '@/components/ui';
+import { Countdown } from '@/components/hackathon';
+import dynamic from 'next/dynamic';
+import { SectionSkeleton } from '@/components/layout';
+
+// Below the fold sections load as separate chunks and stream in behind skeletons,
+// which keeps the first paint of the hackathon page small and fast.
+const ScheduleSection = dynamic(() => import('@/components/workspace/ScheduleSection').then((m) => m.ScheduleSection), {
+  loading: () => <SectionSkeleton rows={3} />,
+});
+const TaskChecklist = dynamic(() => import('@/components/workspace/TaskChecklist').then((m) => m.TaskChecklist), {
+  loading: () => <SectionSkeleton rows={3} />,
+});
+const SubmissionsSection = dynamic(() => import('@/components/workspace/SubmissionsSection').then((m) => m.SubmissionsSection), {
+  loading: () => <SectionSkeleton rows={2} />,
+});
 
 const teamAccents = [
   'from-indigo-500 to-violet-600',

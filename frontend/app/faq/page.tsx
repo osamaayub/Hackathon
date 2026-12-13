@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { PageHero } from '@/components/PageHero';
+import { PageHero } from '@/components/layout';
 
 export const metadata: Metadata = {
   title: 'FAQ',

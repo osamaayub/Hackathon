@@ -1,4 +1,4 @@
-import type { Hackathon } from './types';
+import type { Hackathon } from '@/lib/api';
 
 export type Phase = 'Live' | 'Register' | 'Finished';
 

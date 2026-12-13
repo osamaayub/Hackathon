@@ -1,8 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { api } from './api';
-import type { Hackathon, Submission, Team, TeamRole } from './types';
+import { api, type Hackathon, type Submission, type Team, type TeamRole } from '@/lib/api';
 
 export interface HackathonEntry {
   hackathon: Hackathon;

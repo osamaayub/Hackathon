@@ -6,11 +6,8 @@ import Link from 'next/link';
 import { toast } from 'sonner';
 import { KeyRound, Loader2, ShieldCheck } from 'lucide-react';
 import { api } from '@/lib/api';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { AuthShell } from '@/components/AuthShell';
-import { PasswordInput } from '@/components/PasswordInput';
+import { Button, Input, Label } from '@/components/ui';
+import { AuthShell, PasswordInput } from '@/components/auth';
 
 export default function AdminSignUpPage() {
   const router = useRouter();

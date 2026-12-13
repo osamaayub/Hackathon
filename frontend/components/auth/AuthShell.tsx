@@ -17,10 +17,10 @@ export function AuthShell({ children, variant = 'participant' }: { children: Rea
   const admin = variant === 'admin';
   const list = admin ? adminPerks : perks;
   return (
-    <div className="grid min-h-[calc(100svh-4.25rem)] lg:grid-cols-2">
+    <div className="grid min-h-[calc(100svh-4rem)] lg:grid-cols-2">
       <aside className="dark relative hidden overflow-hidden bg-background text-foreground lg:block">
         <div className="bg-grid absolute inset-0" />
-        <div className="animate-float absolute -top-20 -left-20 size-96 rounded-full bg-primary/30 blur-3xl" />
+        <div className="animate-float absolute -top-20 -left-20 size-96 rounded-full bg-primary/15 blur-3xl" />
         <div className="animate-float absolute right-0 bottom-0 size-80 rounded-full bg-chart-2/20 blur-3xl [animation-delay:-4s]" />
         <div className="relative flex h-full flex-col justify-center px-14 py-16">
           <p className="flex items-center gap-2 font-mono text-sm text-chart-3">

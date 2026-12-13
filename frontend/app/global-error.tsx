@@ -17,7 +17,7 @@ export default function GlobalError({ error, retry }: { error: Error & { digest?
           display: 'grid',
           placeItems: 'center',
           fontFamily: 'system-ui, -apple-system, Segoe UI, Roboto, sans-serif',
-          background: '#0e0b1f',
+          background: '#0b0b0c',
           color: '#f5f5fa',
           padding: '1.5rem',
           textAlign: 'center',
@@ -34,13 +34,14 @@ export default function GlobalError({ error, retry }: { error: Error & { digest?
               placeItems: 'center',
               fontSize: '1.75rem',
               fontWeight: 800,
-              background: 'linear-gradient(135deg,#6366f1,#8b5cf6 55%,#06b6d4)',
+              background: '#c6f432',
+              color: '#0b0b0c',
             }}
           >
-            H
+            {'>_'}
           </div>
           <h1 style={{ fontSize: '1.75rem', margin: '0 0 0.5rem' }}>The site hit a problem</h1>
-          <p style={{ margin: '0 0 1.5rem', color: '#b9b9d0', lineHeight: 1.6 }}>
+          <p style={{ margin: '0 0 1.5rem', color: '#a3a3a3', lineHeight: 1.6 }}>
             Something went wrong while loading Hackathon. Please try again in a moment.
           </p>
           <button
@@ -51,14 +52,14 @@ export default function GlobalError({ error, retry }: { error: Error & { digest?
               border: 0,
               fontSize: '0.9375rem',
               fontWeight: 600,
-              color: '#fff',
-              background: '#6366f1',
+              color: '#0b0b0c',
+              background: '#c6f432',
               cursor: 'pointer',
             }}
           >
             Try again
           </button>
-          {error.digest && <p style={{ marginTop: '1.25rem', fontSize: '0.75rem', color: '#8a8aa5' }}>Reference: {error.digest}</p>}
+          {error.digest && <p style={{ marginTop: '1.25rem', fontSize: '0.75rem', color: '#737373' }}>Reference: {error.digest}</p>}
         </div>
       </body>
     </html>

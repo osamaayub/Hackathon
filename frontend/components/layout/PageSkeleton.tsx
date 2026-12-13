@@ -1,4 +1,4 @@
-import { Skeleton } from '@/components/ui/skeleton';
+import { Skeleton } from '@/components/ui';
 
 /** Dark hero placeholder that matches the real page heroes, so nothing jumps when content arrives. */
 export function HeroSkeleton({ tall = false }: { tall?: boolean }) {

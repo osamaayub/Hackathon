@@ -9,7 +9,9 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-sans);
   --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-sans);
+  --font-heading: var(--font-display);
+  --color-brand: var(--brand);
+  --color-brand-foreground: var(--brand-foreground);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -49,30 +51,33 @@
 }
 
 :root {
-  --background: oklch(0.985 0.002 265);
-  --foreground: oklch(0.21 0.03 265);
+  /* Light theme: paper white, ink black, deep green brand */
+  --background: oklch(0.985 0 0);
+  --foreground: oklch(0.16 0 0);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.21 0.03 265);
+  --card-foreground: oklch(0.16 0 0);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.21 0.03 265);
-  --primary: oklch(0.52 0.24 277);
+  --popover-foreground: oklch(0.16 0 0);
+  --primary: oklch(0.5 0.15 142);
   --primary-foreground: oklch(0.99 0 0);
-  --secondary: oklch(0.96 0.005 265);
-  --secondary-foreground: oklch(0.25 0.03 265);
-  --muted: oklch(0.96 0.005 265);
-  --muted-foreground: oklch(0.5 0.02 265);
-  --accent: oklch(0.95 0.03 277);
-  --accent-foreground: oklch(0.4 0.18 277);
+  --secondary: oklch(0.955 0 0);
+  --secondary-foreground: oklch(0.2 0 0);
+  --muted: oklch(0.955 0 0);
+  --muted-foreground: oklch(0.47 0 0);
+  --accent: oklch(0.95 0.05 128);
+  --accent-foreground: oklch(0.35 0.12 142);
   --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.92 0.005 265);
-  --input: oklch(0.9 0.006 265);
-  --ring: oklch(0.52 0.24 277);
-  --chart-1: oklch(0.52 0.24 277);
-  --chart-2: oklch(0.7 0.13 215);
+  --border: oklch(0.9 0 0);
+  --input: oklch(0.88 0 0);
+  --ring: oklch(0.5 0.15 142);
+  --brand: oklch(0.9 0.21 127);
+  --brand-foreground: oklch(0.16 0 0);
+  --chart-1: oklch(0.5 0.15 142);
+  --chart-2: oklch(0.62 0.13 220);
   --chart-3: oklch(0.65 0.17 150);
-  --chart-4: oklch(0.65 0.22 350);
-  --chart-5: oklch(0.6 0.1 286);
-  --radius: 0.75rem;
+  --chart-4: oklch(0.63 0.2 20);
+  --chart-5: oklch(0.6 0.15 300);
+  --radius: 0.625rem;
   --sidebar: oklch(0.985 0 0);
   --sidebar-foreground: oklch(0.145 0 0);
   --sidebar-primary: oklch(0.205 0 0);
@@ -84,36 +89,39 @@
 }
 
 .dark {
-  --background: oklch(0.13 0.025 275);
-  --foreground: oklch(0.97 0.005 275);
-  --card: oklch(0.18 0.03 275);
-  --card-foreground: oklch(0.97 0.005 275);
-  --popover: oklch(0.18 0.03 275);
-  --popover-foreground: oklch(0.97 0.005 275);
-  --primary: oklch(0.62 0.22 281);
-  --primary-foreground: oklch(0.99 0 0);
-  --secondary: oklch(0.24 0.03 275);
-  --secondary-foreground: oklch(0.97 0.005 275);
-  --muted: oklch(0.24 0.03 275);
-  --muted-foreground: oklch(0.7 0.03 275);
-  --accent: oklch(0.3 0.08 285);
-  --accent-foreground: oklch(0.9 0.08 285);
+  /* Dark theme (default): near-black canvas, electric lime brand */
+  --background: oklch(0.13 0 0);
+  --foreground: oklch(0.97 0 0);
+  --card: oklch(0.175 0 0);
+  --card-foreground: oklch(0.97 0 0);
+  --popover: oklch(0.19 0 0);
+  --popover-foreground: oklch(0.97 0 0);
+  --primary: oklch(0.9 0.21 127);
+  --primary-foreground: oklch(0.16 0 0);
+  --secondary: oklch(0.22 0 0);
+  --secondary-foreground: oklch(0.97 0 0);
+  --muted: oklch(0.22 0 0);
+  --muted-foreground: oklch(0.7 0 0);
+  --accent: oklch(0.26 0.04 127);
+  --accent-foreground: oklch(0.92 0.15 127);
   --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 14%);
-  --ring: oklch(0.68 0.21 285);
-  --chart-1: oklch(0.68 0.21 285);
-  --chart-2: oklch(0.8 0.15 200);
+  --border: oklch(1 0 0 / 9%);
+  --input: oklch(1 0 0 / 13%);
+  --ring: oklch(0.9 0.21 127);
+  --brand: oklch(0.9 0.21 127);
+  --brand-foreground: oklch(0.16 0 0);
+  --chart-1: oklch(0.9 0.21 127);
+  --chart-2: oklch(0.8 0.13 210);
   --chart-3: oklch(0.82 0.19 150);
-  --chart-4: oklch(0.7 0.22 340);
-  --chart-5: oklch(0.7 0.08 286);
-  --sidebar: oklch(0.18 0.03 275);
-  --sidebar-foreground: oklch(0.97 0.005 275);
-  --sidebar-primary: oklch(0.68 0.21 285);
-  --sidebar-primary-foreground: oklch(0.99 0 0);
-  --sidebar-accent: oklch(0.24 0.03 275);
-  --sidebar-accent-foreground: oklch(0.97 0.005 275);
-  --sidebar-border: oklch(1 0 0 / 10%);
+  --chart-4: oklch(0.72 0.19 25);
+  --chart-5: oklch(0.72 0.15 300);
+  --sidebar: oklch(0.175 0 0);
+  --sidebar-foreground: oklch(0.97 0 0);
+  --sidebar-primary: oklch(0.9 0.21 127);
+  --sidebar-primary-foreground: oklch(0.16 0 0);
+  --sidebar-accent: oklch(0.22 0 0);
+  --sidebar-accent-foreground: oklch(0.97 0 0);
+  --sidebar-border: oklch(1 0 0 / 9%);
   --sidebar-ring: oklch(0.556 0 0);
 }
 
@@ -126,6 +134,14 @@
   }
   html {
     @apply font-sans;
+  }
+  h1, h2, h3 {
+    font-family: var(--font-heading);
+    letter-spacing: -0.02em;
+  }
+  ::selection {
+    background: var(--brand);
+    color: var(--brand-foreground);
   }
 }
 
@@ -143,10 +159,19 @@
 }
 
 @utility text-gradient {
-  background-image: linear-gradient(110deg, var(--primary), var(--chart-4) 55%, var(--chart-2));
+  background-image: linear-gradient(100deg, var(--primary), var(--chart-2) 70%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+}
+
+@utility bg-dots {
+  background-image: radial-gradient(color-mix(in oklch, var(--foreground) 14%, transparent) 1px, transparent 1px);
+  background-size: 1.25rem 1.25rem;
+}
+
+@utility animate-marquee {
+  animation: marquee 40s linear infinite;
 }
 
 @utility animate-float {
@@ -162,13 +187,18 @@
   50% { transform: translate3d(0, -1.125rem, 0); }
 }
 
+@keyframes marquee {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
+}
+
 @keyframes rise {
   from { opacity: 0; transform: translateY(0.875rem); }
   to { opacity: 1; transform: translateY(0); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-float, .animate-rise { animation: none; }
+  .animate-float, .animate-rise, .animate-marquee { animation: none; }
 }
 
 @media (prefers-reduced-motion: no-preference) {

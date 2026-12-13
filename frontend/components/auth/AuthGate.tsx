@@ -3,9 +3,8 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { Lock } from 'lucide-react';
-import { useAuth } from '@/lib/auth-context';
-import { Button } from '@/components/ui/button';
-import { Skeleton } from '@/components/ui/skeleton';
+import { useAuth } from '@/lib/auth';
+import { Button, Skeleton } from '@/components/ui';
 
 /** Shows its children to signed in users and a friendly sign in prompt to everyone else. */
 export function AuthGate({ children, what }: { children: ReactNode; what: string }) {

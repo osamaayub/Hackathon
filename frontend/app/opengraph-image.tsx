@@ -16,7 +16,7 @@ export default function OpenGraphImage() {
           justifyContent: 'center',
           padding: 80,
           color: '#fff',
-          background: 'linear-gradient(135deg, #0b0b1a 0%, #1e1b4b 55%, #0e3a4a 100%)',
+          background: 'radial-gradient(circle at 85% 10%, #2f3d0a 0%, #0b0b0c 55%)',
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 20 }}>
@@ -28,17 +28,18 @@ export default function OpenGraphImage() {
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              background: 'linear-gradient(135deg, #6366f1, #06b6d4)',
-              fontSize: 44,
+              background: '#c6f432',
+              color: '#0b0b0c',
+              fontSize: 36,
               fontWeight: 800,
             }}
           >
-            H
+            {'>_'}
           </div>
-          <div style={{ fontSize: 40, fontWeight: 800 }}>Hackathon</div>
+          <div style={{ fontSize: 40, fontWeight: 800 }}>hackathon.</div>
         </div>
         <div style={{ marginTop: 48, fontSize: 92, fontWeight: 800, lineHeight: 1.05 }}>Build. Compete. Ship it.</div>
-        <div style={{ marginTop: 24, fontSize: 34, color: '#c7c9ff' }}>
+        <div style={{ marginTop: 24, fontSize: 34, color: '#c6f432' }}>
           Join hackathons, form a team, and submit your project.
         </div>
       </div>

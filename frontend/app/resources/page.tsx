@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowRight, Clock, FileText, Gavel, Rocket, Users, Wrench, type LucideIcon } from 'lucide-react';
-import { PageHero } from '@/components/PageHero';
-import { Button } from '@/components/ui/button';
+import { PageHero } from '@/components/layout';
+import { Button } from '@/components/ui';
 
 export const metadata: Metadata = {
   title: 'Resources',

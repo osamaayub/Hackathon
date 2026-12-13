@@ -2,13 +2,11 @@
 
 import { useState } from 'react';
 import { Crown, Medal, RefreshCw, Trophy } from 'lucide-react';
-import { useAuth } from '@/lib/auth-context';
-import { useLeaderboard } from '@/lib/use-community-data';
-import { AuthGate } from '@/components/AuthGate';
-import { PageHero } from '@/components/PageHero';
-import { Avatar, AvatarFallback } from '@/components/ui/avatar';
-import { Button } from '@/components/ui/button';
-import { Skeleton } from '@/components/ui/skeleton';
+import { useAuth } from '@/lib/auth';
+import { useLeaderboard } from '@/lib/hooks';
+import { AuthGate } from '@/components/auth';
+import { PageHero } from '@/components/layout';
+import { Avatar, AvatarFallback, Button, Skeleton } from '@/components/ui';
 
 function initials(name: string | null, email: string) {
   const source = name?.trim() || email;

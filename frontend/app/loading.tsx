@@ -1,4 +1,4 @@
-import { PageSkeleton } from '@/components/PageSkeleton';
+import { PageSkeleton } from '@/components/layout';
 
 // Shown instantly while a route segment streams in (React Suspense under the hood).
 export default function Loading() {

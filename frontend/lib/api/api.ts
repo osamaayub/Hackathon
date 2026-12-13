@@ -1,5 +1,4 @@
-import type { HackathonEntry } from './use-profile-activity';
-import type { LeaderboardRow, ProjectsData } from './use-community-data';
+import type { HackathonEntry, LeaderboardRow, ProjectsData } from '@/lib/hooks';
 import type {
   Hackathon,
   HackathonDetail,
