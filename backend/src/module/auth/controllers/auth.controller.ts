@@ -3,6 +3,7 @@ import {
   Get,
   Post,
   Body,
+  Headers,
   Query,
   Req,
   Res,
@@ -13,7 +14,7 @@ import {
 import type { Request, Response } from 'express';
 import { APIError } from 'better-auth';
 import { AuthService } from '@lib/auth';
-import { sameSecret, primaryFrontendUrl } from '@common/utils';
+import { sameSecret, frontendUrlFor } from '@common/utils';
 import { PrismaService } from '@lib/database';
 import {
   SignUpDto,
@@ -63,8 +64,9 @@ export class AuthController {
   async signUp(
     @Body() body: SignUpDto,
     @Res({ passthrough: true }) res: Response,
+    @Headers('origin') origin?: string,
   ) {
-    return this.createAccount(body, res);
+    return this.createAccount(body, res, origin);
   }
 
   // Organizer accounts can only be created with the invite code in ORGANIZER_INVITE_CODE. Without that gate
@@ -74,6 +76,7 @@ export class AuthController {
   async adminSignUp(
     @Body() body: AdminSignUpDto,
     @Res({ passthrough: true }) res: Response,
+    @Headers('origin') origin?: string,
   ) {
     const expected = process.env.ORGANIZER_INVITE_CODE?.trim();
     if (!expected) {
@@ -96,7 +99,7 @@ export class AuthController {
     }
 
     const { inviteCode: _inviteCode, ...account } = body;
-    const result = await this.createAccount(account, res);
+    const result = await this.createAccount(account, res, origin);
     await this.prisma.client.user.update({
       where: { email: body.email.trim().toLowerCase() },
       data: { role: 'ADMIN' },
@@ -104,7 +107,7 @@ export class AuthController {
     return result;
   }
 
-  private async createAccount(body: SignUpDto, res: Response) {
+  private async createAccount(body: SignUpDto, res: Response, origin?: string) {
     // With email verification required, Better Auth answers "success" for an email that already has
     // an account, without changing anything. That leaves people believing a new password was saved,
     // so say plainly that the account exists. (Trade off: this reveals which emails are registered.)
@@ -130,6 +133,8 @@ export class AuthController {
           email: body.email,
           password: body.password,
           name: body.name || '',
+          // Only its site is used: the verification email links to the site the sign up came from.
+          callbackURL: `${frontendUrlFor(origin)}/verify-email`,
         },
         returnHeaders: true,
       });
@@ -258,9 +263,14 @@ export class AuthController {
   // Always answers success, whether or not the email has an account, so it cannot be used to find out
   // which addresses are registered.
   @Post('forgot-password')
-  async forgotPassword(@Body() body: ForgotPasswordDto) {
+  async forgotPassword(
+    @Body() body: ForgotPasswordDto,
+    @Headers('origin') origin?: string,
+  ) {
     try {
-      const frontend = primaryFrontendUrl();
+      // Link back to the site the request came from (when the backend trusts it), so a reset asked for on
+      // localhost or on the live site opens the reset page on that same site.
+      const frontend = frontendUrlFor(origin);
       await this.authService.instance.api.requestPasswordReset({
         body: { email: body.email, redirectTo: `${frontend}/reset-password` },
       });
@@ -272,22 +282,40 @@ export class AuthController {
 
   @Post('reset-password')
   async resetPassword(@Body() body: ResetPasswordDto) {
+    // Look up whose code this is first (Better Auth deletes it once used), so the page can send organizers
+    // to the organizer sign in instead of the participant one, which would turn them away.
+    const pending = await this.prisma.client.verification.findFirst({
+      where: { identifier: `reset-password:${body.token}` },
+      select: { value: true },
+    });
     try {
       await this.authService.instance.api.resetPassword({
         body: { token: body.token, newPassword: body.newPassword },
       });
-      return { success: true };
     } catch (error) {
       throw toHttpException(error, 'This reset link is invalid or has expired');
     }
+    const user = pending
+      ? await this.prisma.client.user.findUnique({
+          where: { id: pending.value },
+          select: { role: true },
+        })
+      : null;
+    return { success: true, organizer: user?.role === 'ADMIN' };
   }
 
   @Post('send-verification-email')
-  async sendVerificationEmail(@Body() body: ResendVerificationDto) {
+  async sendVerificationEmail(
+    @Body() body: ResendVerificationDto,
+    @Headers('origin') origin?: string,
+  ) {
     try {
       const auth = this.authService.instance;
       await auth.api.sendVerificationEmail({
-        body: { email: body.email },
+        body: {
+          email: body.email,
+          callbackURL: `${frontendUrlFor(origin)}/verify-email`,
+        },
       });
 
       return { success: true };

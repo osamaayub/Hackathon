@@ -125,7 +125,7 @@ export const api = {
     request<{ success: boolean }>('/auth/forgot-password', { method: 'POST', body: JSON.stringify({ email }) }),
 
   resetPassword: (token: string, newPassword: string) =>
-    request<{ success: boolean }>('/auth/reset-password', { method: 'POST', body: JSON.stringify({ token, newPassword }) }),
+    request<{ success: boolean; organizer?: boolean }>('/auth/reset-password', { method: 'POST', body: JSON.stringify({ token, newPassword }) }),
 
   verifyEmail: (token: string) =>
     request<{ status: boolean }>(`/auth/verify-email?token=${encodeURIComponent(token)}`),

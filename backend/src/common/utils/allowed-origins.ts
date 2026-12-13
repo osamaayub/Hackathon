@@ -38,6 +38,35 @@ export function primaryFrontendUrl(): string {
   return configured()[0] ?? DEFAULT_FRONTEND;
 }
 
+/**
+ * The website address to put in an emailed link: the site the request came from (its Origin header),
+ * when that site is one the backend trusts, otherwise the main address. A reset requested on
+ * localhost then links to localhost, and one requested on the live site links to the live site.
+ * An untrusted Origin never ends up in an email, so nobody can make the backend mail out a link
+ * to a site of their own.
+ */
+export function frontendUrlFor(origin?: string | null): string {
+  if (origin) {
+    const candidate = clean(origin);
+    if (allowedOrigins().includes(candidate)) return candidate;
+  }
+  return primaryFrontendUrl();
+}
+
+/**
+ * Better Auth hands the email callbacks its own link, which carries the callbackURL the request
+ * asked for. Returns that callback's site when it is trusted, otherwise the main address.
+ */
+export function frontendFromAuthLink(authLink: string): string {
+  try {
+    const callback = new URL(authLink).searchParams.get('callbackURL');
+    if (callback) return frontendUrlFor(new URL(callback).origin);
+  } catch {
+    // A relative or malformed callbackURL: fall back to the main address.
+  }
+  return primaryFrontendUrl();
+}
+
 /** Callback for the `cors` option. Requests without an Origin header (curl, server to server) are allowed. */
 export function corsOrigin(
   origin: string | undefined,

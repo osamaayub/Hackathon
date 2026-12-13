@@ -32,9 +32,10 @@ export default function ResetPasswordPage() {
     if (!token) return;
     setSubmitting(true);
     try {
-      await api.resetPassword(token, password);
+      const { organizer } = await api.resetPassword(token, password);
       toast.success('Password updated', { description: 'Sign in with your new password.' });
-      router.push('/sign-in?reset=1');
+      // Organizers sign in on their own page; the participant page would turn them away.
+      router.push(organizer ? '/admin/sign-in?reset=1' : '/sign-in?reset=1');
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Could not reset the password';
       setError(message);

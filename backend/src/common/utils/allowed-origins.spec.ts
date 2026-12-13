@@ -1,6 +1,8 @@
 import {
   allowedOrigins,
   corsOrigin,
+  frontendFromAuthLink,
+  frontendUrlFor,
   primaryFrontendUrl,
 } from './allowed-origins.js';
 
@@ -101,5 +103,60 @@ describe('allowed origins', () => {
     });
     expect(primaryFrontendUrl()).toBe('http://localhost:3000');
     expect(allowedOrigins()).toEqual(['http://localhost:3000']);
+  });
+});
+
+describe('emailed link address', () => {
+  const live = 'https://app.example.com';
+  const authLink = (callbackURL: string) =>
+    `https://api.example.com/auth/reset-password/tok?callbackURL=${encodeURIComponent(callbackURL)}`;
+
+  it('uses the site the request came from when it is trusted', () => {
+    setEnv({
+      FRONTEND_URL: `${live}, https://b.example.com`,
+      NODE_ENV: 'production',
+      VERCEL: undefined,
+    });
+    expect(frontendUrlFor('https://b.example.com/')).toBe(
+      'https://b.example.com',
+    );
+    expect(frontendUrlFor(live)).toBe(live);
+  });
+
+  it('links to localhost for a request from a local dev server', () => {
+    setEnv({ FRONTEND_URL: live, NODE_ENV: 'development', VERCEL: undefined });
+    expect(frontendUrlFor('http://localhost:3000')).toBe(
+      'http://localhost:3000',
+    );
+  });
+
+  it('never puts an untrusted or missing origin in an email', () => {
+    setEnv({ FRONTEND_URL: live, NODE_ENV: 'production', VERCEL: undefined });
+    expect(frontendUrlFor('https://evil.example.net')).toBe(live);
+    expect(frontendUrlFor('http://localhost:3000')).toBe(live); // local addresses are not trusted in production
+    expect(frontendUrlFor(undefined)).toBe(live);
+  });
+
+  it("reads the site from Better Auth's callbackURL", () => {
+    setEnv({
+      FRONTEND_URL: `${live}, https://b.example.com`,
+      NODE_ENV: 'production',
+      VERCEL: undefined,
+    });
+    expect(
+      frontendFromAuthLink(authLink('https://b.example.com/reset-password')),
+    ).toBe('https://b.example.com');
+    expect(
+      frontendFromAuthLink(authLink('https://evil.example.net/reset-password')),
+    ).toBe(live);
+  });
+
+  it('falls back to the main address for a relative, missing or broken callbackURL', () => {
+    setEnv({ FRONTEND_URL: live, NODE_ENV: 'production', VERCEL: undefined });
+    expect(frontendFromAuthLink(authLink('/'))).toBe(live);
+    expect(
+      frontendFromAuthLink('https://api.example.com/auth/verify-email?token=t'),
+    ).toBe(live);
+    expect(frontendFromAuthLink('not a url')).toBe(live);
   });
 });
