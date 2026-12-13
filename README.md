@@ -22,57 +22,69 @@ A NestJS 11 REST API for managing hackathons, teams, and participants — built 
 ## Project structure
 
 ```
-src/
-├── app.module.ts              # Root module — wires Observe, Arcjet, Prisma, Mail, Auth and the feature modules
-├── main.ts                    # Bootstrap: loads .env, global ValidationPipe, starts HTTP server
-├── app.controller.ts / app.service.ts
-├── common/
-│   ├── guards/
-│   │   ├── arcjet.guard.ts    # Global guard — blocks requests Arcjet denies (bots, rate limits)
-│   │   ├── auth.guard.ts      # Route guard — requires a valid Better Auth session
-│   │   └── admin.guard.ts     # Route guard — requires `Role.ADMIN`
-│   ├── pagination.ts
-│   ├── prisma-errors.ts
-│   └── interceptors/
-│       └── logging.interceptor.ts
-├── lib/                        # Infrastructure modules (each @Global(), imported once in AppModule)
-│   ├── database/
-│   │   ├── prisma.module.ts
-│   │   └── prisma.service.ts  # Injectable PrismaClient wrapper — never instantiate PrismaClient directly
-│   ├── auth/
-│   │   ├── auth.module.ts
-│   │   ├── auth.config.ts     # Better Auth configuration
-│   │   └── auth.service.ts    # Exposes the Better Auth instance via DI
-│   ├── arcjet/
-│   │   ├── arcjet.module.ts
-│   │   └── arcjet.service.ts
-│   └── mail/
-│       ├── mail.module.ts
-│       └── mail.service.ts    # Resend wrapper; logs to console without RESEND_API_KEY
-├── auth/                       # Feature module — auth HTTP surface
-│   ├── auth.module.ts
-│   ├── auth.controller.ts     # POST /auth/sign-up, /auth/sign-in, /auth/sign-out, /auth/session
-│   └── dto/
-│       ├── sign-up.dto.ts
-│       └── sign-in.dto.ts
-├── user/                       # /users — profile + admin role management
-├── hackathon/                  # /hackathons — CRUD (admin writes)
-├── team/                       # /teams — create, join, leave, manage members
-├── submission/                 # one project submission per team
-├── task/                       # per-hackathon checklist + team completions
-└── schedule/                   # per-hackathon schedule items
-
-frontend/                       # Next.js UI (port 3000)
-
-prisma/
-└── schema.prisma               # User, Session, Account, Verification, Hackathon, Team, TeamMember, Submission, Task, TaskCompletion, ScheduleItem
+hackathon/
+├── backend/                         # NestJS API (port 8080): everything server side lives here
+│   ├── src/
+│   │   ├── main.ts                  # Bootstrap: loads .env, global ValidationPipe, starts HTTP server
+│   │   ├── app.module.ts            # Root module: wires infrastructure and every feature module
+│   │   ├── app.controller.ts / app.service.ts
+│   │   ├── common/                  # Shared building blocks (index.ts re-exports every subfolder)
+│   │   │   ├── decorators/          # @SkipArcjet()
+│   │   │   ├── guards/              # ArcjetGuard (global), AuthGuard (session), AdminGuard (Role.ADMIN)
+│   │   │   ├── interceptors/        # LoggingInterceptor
+│   │   │   └── utils/               # pagination, prisma-errors, allowed-origins, same-secret
+│   │   ├── lib/                     # Infrastructure modules, each @Global() (index.ts re-exports all)
+│   │   │   ├── arcjet/              # Bot protection and rate limits
+│   │   │   ├── auth/                # Better Auth config + AuthService exposing the instance via DI
+│   │   │   ├── cache/               # Upstash Redis or in-memory TTL cache
+│   │   │   ├── database/            # PrismaService: never instantiate PrismaClient directly
+│   │   │   └── mail/                # Resend wrapper; logs to console without RESEND_API_KEY
+│   │   └── module/                  # Feature modules (index.ts re-exports every feature)
+│   │       ├── team/                # /teams (every feature below has this same shape)
+│   │       │   ├── controllers/     #   team.controller.ts            + index.ts
+│   │       │   ├── services/        #   team.service.ts (+ .spec.ts)  + index.ts
+│   │       │   ├── dto/             #   create-/update-team.dto.ts    + index.ts
+│   │       │   ├── team.module.ts   #   wires controllers + services
+│   │       │   └── index.ts         #   public surface: the module and its services
+│   │       ├── auth/                # /auth: sign up, sign in, sessions, password reset
+│   │       ├── user/                # /users: profile + admin role management
+│   │       ├── hackathon/           # /hackathons: CRUD (admin writes)
+│   │       ├── submission/          # one project submission per team
+│   │       ├── task/                # per-hackathon checklist + team completions
+│   │       ├── schedule/            # per-hackathon schedule items
+│   │       ├── contact/             # /contact: contact form mail
+│   │       ├── community/           # /leaderboard, /projects
+│   │       └── cron/                # /cron/:job: scheduled jobs (also has guards/ + index.ts)
+│   ├── prisma/
+│   │   ├── schema.prisma            # User, Session, Account, Verification, Hackathon, Team, TeamMember, Submission, Task, TaskCompletion, ScheduleItem
+│   │   └── seed.ts
+│   ├── package.json                 # backend dependencies and scripts (yarn)
+│   └── .env                         # backend settings (git-ignored; copy .env.example)
+├── frontend/                        # Next.js UI (port 3000): its own package.json and .env.local
+├── docs/                            # specs and scope
+├── render.yaml                      # Render blueprint (builds from backend/)
+└── package.json                     # shortcuts only: yarn dev, yarn dev:backend, yarn test, ...
 ```
 
-New infrastructure integrations follow the same pattern: `src/lib/<name>/<name>.module.ts` + `<name>.service.ts`, marked `@Global()` and imported once in `AppModule`. Feature modules live under `src/<name>/` (not `src/module/<name>/` as CLAUDE.md suggests). Shared guards, interceptors, and decorators live under `src/common/`.
+All backend paths below are relative to `backend/`. New infrastructure integrations follow the same pattern: `src/lib/<name>/<name>.module.ts` + `<name>.service.ts`, marked `@Global()` and imported once in `AppModule`. Feature modules live under `src/module/<name>/`. Shared guards, interceptors, decorators and helpers live under `src/common/`.
+
+### Imports
+
+Every folder has its own `index.ts` that re-exports the files beside it: the top-level `common/`, `lib/` and `module/`, each folder inside them, and each feature's `controllers/`, `services/`, `dto/` and `guards/`. `backend/tsconfig.json` maps short aliases onto the barrels:
+
+| Alias | Points to | Example |
+| --- | --- | --- |
+| `@lib`, `@module`, `@common` | `src/<folder>/index.ts` | `import { TeamModule, UserModule } from '@module';` (in `app.module.ts` only) |
+| `@common/<folder>` | `src/common/<folder>/index.ts` | `import { AuthGuard, AdminGuard } from '@common/guards';` |
+| `@lib/<name>` | `src/lib/<name>/index.ts` | `import { PrismaService } from '@lib/database';` |
+| `@module/<name>` | `src/module/<name>/index.ts` | `import { CommunityService } from '@module/community';` |
+| `@generated/prisma` | `generated/prisma/client.ts` | `import { Prisma } from '@generated/prisma';` |
+
+Use an alias to reach another top-level area; use a relative import (with `.js`) inside a feature, going through the subfolder's barrel, for example `../services/index.js` or `./dto/index.js`. The bare `@lib`, `@module` and `@common` barrels are for `app.module.ts` only: importing them from inside a feature would pull every module in and can create import cycles. `nest build` rewrites the aliases to relative paths in `dist/`, and Vitest resolves them through `resolve.tsconfigPaths`. A new file that other folders need must be exported from its folder's `index.ts`.
 
 ## Data model
 
-Defined in `prisma/schema.prisma`, generated into `generated/prisma`:
+Defined in `backend/prisma/schema.prisma`, generated into `backend/generated/prisma`:
 
 - **User** — account record (email, name, image, verification state)
 - **Session** — Better Auth session tokens tied to a user
@@ -98,13 +110,15 @@ Enums: `Role` (`PARTICIPANT`, `ADMIN`), `HackathonStatus` (`DRAFT`, `PUBLISHED`,
 
 ### 1. Install dependencies
 
+The backend and the frontend each have their own dependencies. From the repository root:
+
 ```bash
-yarn install
+yarn install:all   # = yarn install in backend/ and npm install in frontend/
 ```
 
 ### 2. Configure environment variables
 
-Create a `.env` file in the project root (never commit this file — it's already git-ignored):
+Create `backend/.env` (copy `backend/.env.example`; never commit it — it's git-ignored):
 
 ```bash
 # Database
@@ -144,27 +158,30 @@ PORT=8080
 ### 3. Set up the database
 
 ```bash
+cd backend
 yarn prisma:generate       # generate the Prisma client into generated/prisma
 yarn prisma:migrate:dev    # create/apply migrations against DATABASE_URL
 ```
 
 ### 4. Run the app
 
-From the repository root, start the frontend with:
+From the repository root, in two terminals:
 
 ```bash
-yarn dev
+yarn dev:backend    # API in watch mode  -> http://localhost:8080
+yarn dev            # frontend           -> http://localhost:3000
 ```
 
-In another terminal, start the API with:
+Or work inside `backend/` directly:
 
 ```bash
+cd backend
 yarn start:dev     # watch mode
 yarn start         # single run
 yarn start:prod    # run compiled dist/main.js (after `yarn build`)
 ```
 
-The frontend listens on `http://localhost:3000`. The API listens on `http://localhost:8080` by default (or `PORT` from `.env`).
+The API listens on `http://localhost:8080` by default (or `PORT` from `backend/.env`).
 
 ## API
 
@@ -209,6 +226,8 @@ Every request passes through the global `ArcjetGuard` first, which blocks bots a
 
 ## Scripts
 
+Run these inside `backend/`. From the repository root, `yarn dev:backend`, `yarn test`, `yarn build` and `yarn lint` call them for you.
+
 | Command                       | Purpose                                      |
 | ------------------------------ | --------------------------------------------- |
 | `yarn build`                   | Compile with `nest build`                     |
@@ -228,6 +247,27 @@ Every request passes through the global `ArcjetGuard` first, which blocks bots a
 
 A Next.js app lives in `frontend/` and talks to this API.
 
+```
+frontend/
+├── app/                 # routes (Next.js App Router: page.tsx, layout.tsx, ...)
+├── components/          # index.ts re-exports every folder below
+│   ├── layout/          # NavBar, Footer, Logo, ThemeToggle, PageHero, skeletons   + index.ts
+│   ├── auth/            # AuthGate, AuthShell, PasswordInput                       + index.ts
+│   ├── hackathon/       # HackathonCard, EventBanner, Countdown                    + index.ts
+│   ├── workspace/       # ScheduleSection, TaskChecklist, SubmissionsSection       + index.ts
+│   ├── contact/         # ContactForm                                              + index.ts
+│   └── ui/              # shadcn/ui primitives                                     + index.ts
+└── lib/                 # index.ts re-exports every folder below
+    ├── api/             # api client + shared types                                + index.ts
+    ├── auth/            # AuthProvider / useAuth                                   + index.ts
+    ├── hooks/           # data hooks (community, profile activity)                 + index.ts
+    ├── hackathon/       # phaseOf, dateRange, formatDate                           + index.ts
+    ├── config/          # SITE_URL, SITE_NAME, ...                                 + index.ts
+    └── utils/           # cn                                                       + index.ts
+```
+
+Import through the folder barrels: `import { Button, Input } from '@/components/ui';`, `import { api, type Hackathon } from '@/lib/api';`. Inside one folder, import the file directly (`./Logo`) so a barrel never imports itself. Barrels use named re-exports (not `export *`) so they stay safe across `'use client'` boundaries. `workspace/` sections are lazy-loaded with `next/dynamic` from their file path (`@/components/workspace/TaskChecklist`), and live in their own folder so no static barrel import pulls them into the main bundle. A new component or helper must be added to its folder's `index.ts`; shadcn's CLI does not do that for `ui/`.
+
 ```bash
 cd frontend
 npm install
@@ -246,8 +286,8 @@ The project has two deployable parts.
 
 **Backend on Vercel (free, second project):** NestJS runs on Vercel with no extra code because the entry file is `src/main.ts`.
 
-1. In Vercel choose **Add New > Project**, import this repository again, name it `hackathon-backend`, and leave **Root Directory** empty (the repo root). Vercel detects NestJS on its own and runs the `build` script, which generates the Prisma client. Do not add a `vercel.json` at the repo root: the frontend project builds from the same repository and would pick it up.
-2. Add the environment variables from [`.env.example`](.env.example) before deploying: `DATABASE_URL`, `ARCJET_KEY`, `RESEND_API_KEY`, `BETTER_AUTH_SECRET`, `FRONTEND_URL`, `APP_BASE_URL`, `CONTACT_TO_EMAIL`, `NODE_ENV=production`, `ARCJET_ENV=production`, `TRUST_PROXY=1`. Also add `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` for Redis caching and `CRON_SECRET` for the scheduled jobs (see [Performance](#performance-caching-and-scheduled-jobs)). Do not set `PORT`. Vercel applies variables only to deployments made after you add them, so redeploy after changing any.
+1. In Vercel choose **Add New > Project**, import this repository again, name it `hackathon-backend`, and set **Root Directory** to `backend`. Vercel detects NestJS on its own and runs the `build` script, which generates the Prisma client. Keep any backend `vercel.json` inside `backend/`, not at the repo root.
+2. Add the environment variables from [`backend/.env.example`](backend/.env.example) before deploying: `DATABASE_URL`, `ARCJET_KEY`, `RESEND_API_KEY`, `BETTER_AUTH_SECRET`, `FRONTEND_URL`, `APP_BASE_URL`, `CONTACT_TO_EMAIL`, `NODE_ENV=production`, `ARCJET_ENV=production`, `TRUST_PROXY=1`. Also add `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` for Redis caching and `CRON_SECRET` for the scheduled jobs (see [Performance](#performance-caching-and-scheduled-jobs)). Do not set `PORT`. Vercel applies variables only to deployments made after you add them, so redeploy after changing any.
 3. Deploy, then open `https://<project>.vercel.app/` and check that it answers. `https://<project>.vercel.app/health` reports `"cache": "redis"` once Redis is connected (`"memory"` if it is not configured, `"redis-unreachable"` if it is configured but not answering).
 4. In the frontend project set `BACKEND_URL` to that URL and redeploy.
 
@@ -264,9 +304,9 @@ The free plan sleeps after about 15 minutes without traffic, so the first reques
 
 **Backend (NestJS)** on any other Node host (Railway, Fly, ...):
 
-1. Create a service from this repository, root directory `/`.
+1. Create a service from this repository, root directory `backend`.
 2. Build command `npm run build` (generates the Prisma client, then compiles). Start command `npm run start:prod`.
-3. Set the variables listed in [`.env.example`](.env.example) in the host's dashboard, including `NODE_ENV=production` and `TRUST_PROXY=1`.
+3. Set the variables listed in [`backend/.env.example`](backend/.env.example) in the host's dashboard, including `NODE_ENV=production` and `TRUST_PROXY=1`.
 4. On a new database, create the tables once with `npx prisma db push --config prisma7.config.ts`, then optionally `npm run prisma:seed`.
 5. Check that `GET /` returns 200 and note the public URL.
 
@@ -280,7 +320,7 @@ With `BACKEND_URL` set, the browser calls `/backend/...` on the Vercel site and 
 
 ## Performance: caching and scheduled jobs
 
-**Cache.** `src/lib/cache` is a small cache with a time to live. Set `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` (the REST values on your Upstash database page; `KV_REST_API_URL` and `KV_REST_API_TOKEN`, which Vercel's Upstash integration adds, work too) to use Redis over HTTPS, or leave them empty to cache in each server's memory. The `rediss://` address (`REDIS_URL`) is not used. A Redis error never breaks a request: that call is served from memory instead. Open `/health` to see which one is active (`"cache": "redis"` or `"memory"`).
+**Cache.** `backend/src/lib/cache` is a small cache with a time to live. Set `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` (the REST values on your Upstash database page; `KV_REST_API_URL` and `KV_REST_API_TOKEN`, which Vercel's Upstash integration adds, work too) to use Redis over HTTPS, or leave them empty to cache in each server's memory. The `rediss://` address (`REDIS_URL`) is not used. A Redis error never breaks a request: that call is served from memory instead. Open `/health` to see which one is active (`"cache": "redis"` or `"memory"`).
 
 It currently caches the **leaderboard** (`GET /leaderboard`, 5 minutes) and **projects** (`GET /projects`, 2 minutes), which the website used to assemble from about twenty requests. A new submission clears both immediately.
 

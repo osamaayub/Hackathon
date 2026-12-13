@@ -18,7 +18,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 ## Foundations
 
 ### A. Auth · existing
-Pre-workflow: sign up, sign in, sign out, session/accounts management, all via `better-auth`. code in `src/auth/`, `src/lib/auth/`
+Pre-workflow: sign up, sign in, sign out, session/accounts management, all via `better-auth`. code in `backend/src/module/auth/`, `backend/src/lib/auth/`
 
 ### 1. Hackathon platform frontend & backend completion · in-progress
 Finishes the Hackathon/Team/User API (currently empty stub modules) and builds the Next.js frontend that calls it: hackathon browsing, team creation/membership, profile, and an admin section for managing hackathons/teams/users.
@@ -32,7 +32,7 @@ Finishes the Hackathon/Team/User API (currently empty stub modules) and builds t
    - [ ] Frontend admin pages + polish: hackathon/team/user management, pagination, loading/empty/error states, component tests (AC-7, AC-8, AC-9)
 - [ ] Verify it: `/check verify hackathon platform frontend & backend completion`
 - [ ] Test it: `/test hackathon platform frontend & backend completion`
-Spec [0001](../specs/0001-hackathon-platform-frontend/index.md) · code in `src/hackathon/`, `src/team/`, `src/user/`, `src/lib/mail/`, `src/lib/auth/` (backend done); `frontend/` (frontend pending)
+Spec [0001](../specs/0001-hackathon-platform-frontend/index.md) · code in `backend/src/module/hackathon/`, `backend/src/module/team/`, `backend/src/module/user/`, `backend/src/lib/mail/`, `backend/src/lib/auth/` (backend done); `frontend/` (frontend pending)
 
 ## Slice 1: Hackathon workspace
 
